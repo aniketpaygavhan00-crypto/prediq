@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PREDIQ · Student performance prediction{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="alternate icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='prediq-icon-192.png') }}">
+<meta name="theme-color" content="#0a0e1f">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><path d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"/></symbol>
+</defs></svg>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="/" aria-label="PREDIQ home"><img src="{{ url_for('static', filename='prediq-icon.svg') }}" alt="" width="42" height="42">
+    <span><span class="bt">PRED<b>IQ</b></span><small>Student success analytics</small></span></a>
+  <nav class="sn">
+    <p class="sl">Workspace</p>
+    <a href="/" class="{{ 'on' if active == 'upload' }}"><svg class="ic"><use href="#i-upload"/></svg>New analysis</a>
+    <a href="/template.xlsx"><svg class="ic"><use href="#i-down"/></svg>Excel template</a>
+    {% if rid %}<p class="sl">Current class</p>
+    <a href="/r/{{ rid }}" class="{{ 'on' if active == 'overview' }}"><svg class="ic"><use href="#i-grid"/></svg>Overview</a>
+    <a href="/r/{{ rid }}#students" class="{{ 'on' if active == 'student' }}"><svg class="ic"><use href="#i-users"/></svg>Students</a>
+    <a href="/r/{{ rid }}/print" target="_blank"><svg class="ic"><use href="#i-print"/></svg>Print all plans</a>
+    <p class="sl">Export</p>
+    <a href="/r/{{ rid }}/report.xlsx"><svg class="ic"><use href="#i-file"/></svg>Excel report</a>
+    <a href="/r/{{ rid }}/class.pdf"><svg class="ic"><use href="#i-file"/></svg>Class PDF</a>
+    <a href="/r/{{ rid }}/all.pdf"><svg class="ic"><use href="#i-file"/></svg>All reports PDF</a>{% endif %}
+  </nav>
+  <div class="sf"><b>PREDIQ</b> · Predict. Support. Succeed.<br> .</div>
+</aside>
+<div class="mw">
+  <header class="tb"><div><div class="crumb">{% block crumb %}PREDIQ{% endblock %}</div><h1>{% block heading %}PREDIQ{% endblock %}</h1></div><div class="act">{% block actions %}{% endblock %}</div></header>
+  <main>{% block body %}{% endblock %}</main>
+</div></div>
+</body></html>

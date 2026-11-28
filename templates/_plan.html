@@ -1,0 +1,18 @@
+{% macro plan(s) %}
+<p class="headline">{{ s.headline }}</p>
+<div class="kan" style="margin-top:16px">
+{% for when in ['This week', 'Next 2-4 weeks', 'Before exams'] %}
+  <div class="col"><h4>{{ when }}</h4>
+  {% for a in s.actions | selectattr('when', 'equalto', when) %}<div class="task"><span class="pr {{ a.priority | lower }}">{{ a.priority }}</span><br>{{ a.text }}</div>
+  {% else %}<p class="muted" style="margin:0">Nothing needed here.</p>{% endfor %}</div>
+{% endfor %}</div>
+{% endmacro %}
+
+{% macro bars(s, threshold) %}
+{% for label, d in s.subjects.items() %}
+<div class="bar-row"><span>{{ label }}</span>
+  <div class="bar"><i class="{{ 'low' if d.pct < threshold else 'ok' }}" style="width: {{ d.pct }}%"></i><u style="left: {{ threshold }}%"></u></div>
+  <b>{{ '%.0f' | format(d.pct) }}%</b></div>
+{% endfor %}
+{% if s.study_hours is not none %}<p class="muted">Study hours/day: <b>{{ s.study_hours }}</b></p>{% endif %}
+{% endmacro %}

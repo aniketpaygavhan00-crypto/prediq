@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_plan.html" import plan, bars %}
+{% set active = 'student' %}
+{% block title %}{{ s.name }} · PREDIQ{% endblock %}
+{% block crumb %}<a href="/r/{{ rid }}">Overview</a> / Student report{% endblock %}
+{% block heading %}{{ s.name }}{% endblock %}
+{% block actions %}<a class="btn" href="/r/{{ rid }}"><svg class="ic"><use href="#i-back"/></svg>Back</a><a class="btn" href="#" onclick="window.print();return false"><svg class="ic"><use href="#i-print"/></svg>Print</a><a class="btn pri" href="/r/{{ rid }}/student/{{ s.roll }}/pdf"><svg class="ic"><use href="#i-file"/></svg>Download PDF</a>{% endblock %}
+{% block body %}
+{% set rc = cat_colors.get(s.category, '#94a3b8') %}{% set slug = 'c-' ~ (s.category|lower|replace(' ','-')) %}
+<section class="card profile g" style="display:flex"><div class="ring" style="--p: {{ s.index or 0 }}; --rc: {{ rc }}"><div><b>{{ s.index if s.index is not none else '–' }}</b><span>index</span></div></div>
+<div><h2>{{ s.name }}</h2><p class="muted" style="margin:4px 0 12px">Roll {{ s.roll }}{% if s.rank %} · Rank {{ s.rank }} of {{ r.summary.total }}{% endif %}</p>
+<span class="badge {{ slug }}">{{ s.category }}</span> {% if s.attendance is not none %}<span class="badge {{ s.risk|lower|replace(' ','-') }}">Attendance: {{ s.risk }}</span>{% endif %}</div></section>
+<div class="g g4">{% for p in s.params %}<div class="card pc"><div class="lbl"><span>{{ p.label }}</span>{% if p.avg is not none %}<span class="{{ 'up' if p.value >= p.avg else 'down' }}">{{ '▲' if p.value >= p.avg else '▼' }}</span>{% endif %}</div>
+<b>{{ p.text }}</b><div class="bar" style="margin-top:10px"><i class="br" style="width: {{ p.value }}%"></i></div><div class="cmp">Class average {{ p.avg|round|int if p.avg is not none else '–' }}</div></div>{% endfor %}</div>
+<div class="g g21">
+<section class="card"><h2>Analysis</h2><p class="headline">{{ s.headline }}</p><p>{{ s.analysis }}</p><p class="muted">Prediction by: {{ s.source }}</p></section>
+<section class="card"><h2>Model confidence</h2>{% if s.probs %}{% for k, v in s.probs.items() %}<div class="bar-row"><span>{{ k }}</span><div class="bar"><i class="br" style="width: {{ v }}%"></i></div><b>{{ v }}%</b></div>{% endfor %}{% else %}<p class="muted">Needs all four columns for an ML prediction. The weighted index was used instead.</p>{% endif %}</section></div>
+{% if r.labels|length > 1 %}<section class="card" style="margin-bottom:18px"><h2>Attendance by subject <small>limit {{ r.threshold|int }}%</small></h2>{{ bars(s, r.threshold) }}</section>{% endif %}
+<section class="card"><h2>Preparation plan</h2>{{ plan(s) }}</section>
+{% endblock %}

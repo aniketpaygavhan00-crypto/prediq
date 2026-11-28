@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_plan.html" import plan, bars %}
+{% set active = 'overview' %}
+{% block title %}All plans · PREDIQ{% endblock %}
+{% block crumb %}<a href="/r/{{ rid }}">Overview</a> / Print{% endblock %}
+{% block heading %}All student plans{% endblock %}
+{% block actions %}<a class="btn pri" href="#" onclick="window.print();return false"><svg class="ic"><use href="#i-print"/></svg>Print / Save as PDF</a>{% endblock %}
+{% block body %}
+{% for s in r.students %}<section class="card sheet" style="margin-bottom:18px"><h2 style="font-size:20px">{{ s.name }} <small>Roll {{ s.roll }}</small></h2>
+<p><span class="badge c-{{ s.category|lower|replace(' ','-') }}">{{ s.category }}</span> Index <b>{{ s.index }}</b></p>
+{% if r.labels|length > 1 %}{{ bars(s, r.threshold) }}{% endif %}{{ plan(s) }}</section>{% endfor %}
+{% endblock %}

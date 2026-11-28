@@ -1,0 +1,13 @@
+services:
+  predig:
+    build: .
+    ports:
+      - "${PORT:-7860}:7860"
+    environment:
+      RESULT_DIR: /data/student-analyzer
+    volumes:
+      - predig-data:/data
+    restart: unless-stopped
+
+volumes:
+  predig-data:

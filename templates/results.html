@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set active = 'overview' %}
+{% block title %}Class overview · PREDIQ{% endblock %}
+{% block crumb %}PREDIQ / Current class{% endblock %}
+{% block heading %}Class overview{% endblock %}
+{% block actions %}<a class="btn" href="/r/{{ rid }}/report.xlsx"><svg class="ic"><use href="#i-down"/></svg>Excel</a><a class="btn" href="/r/{{ rid }}/class.pdf"><svg class="ic"><use href="#i-file"/></svg>Class PDF</a><a class="btn pri" href="/r/{{ rid }}/all.pdf"><svg class="ic"><use href="#i-file"/></svg>All reports</a>{% endblock %}
+{% block body %}
+{% set sm = r.summary %}{% set cc = {'Excellent':'#10b981','Good':'#3b82f6','Average':'#eab308','Needs Support':'#ef4444'} %}
+{% if missing %}<div class="alert">No student with roll number “{{ missing }}” in this sheet.</div>{% endif %}
+{% if r.warnings %}<div class="alert"><b>Check your data:</b><ul>{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="g g4">
+  <div class="card kpi"><div class="ico"><svg class="ic"><use href="#i-users"/></svg></div><div><b>{{ sm.total }}</b><span>Students analysed</span></div></div>
+  <div class="card kpi cy"><div class="ico"><svg class="ic"><use href="#i-trend"/></svg></div><div><b>{{ sm.class_avg }}</b><span>Class average index</span></div></div>
+  <div class="card kpi warn"><div class="ico"><svg class="ic"><use href="#i-alert"/></svg></div><div><b>{{ sm.support }}</b><span>May need support</span></div></div>
+  <div class="card kpi good"><div class="ico"><svg class="ic"><use href="#i-award"/></svg></div><div><b>{{ sm.cats['Excellent'] }}</b><span>Excellent performers</span></div></div>
+</div>
+<div class="g g3">
+  <section class="card"><h2>Performance categories</h2><div class="donut" style="--donut: {{ donut }}"><div><b>{{ sm.total }}</b><span>students</span></div></div>
+    <div class="legend">{% for k,c in cc.items() %}<span><i style="background:{{ c }}"></i>{{ k }} · {{ sm.cats[k] }}</span>{% endfor %}</div></section>
+  <section class="card"><h2>Class average by parameter</h2>
+    {% for label, v in sm.param_avgs.items() %}<div class="bar-row"><span>{{ label }}</span><div class="bar"><i class="{{ 'low' if v < 60 else 'ok' }}" style="width: {{ v }}%"></i></div><b>{{ '%.0f'|format(v) }}</b></div>{% endfor %}
+    <p class="muted">{% if sm.used_ml %}Categories predicted by a Random Forest model.{% else %}Categories from the weighted performance index.{% endif %}</p></section>
+  <section class="card"><h2>Score distribution <small>students per index band</small></h2>
+    <div class="hist">{% for n in sm.hist %}<div><span>{{ n or '' }}</span><i style="height: {{ (n / hist_max * 100)|round }}%"></i><em>{{ loop.index0 * 10 }}</em></div>{% endfor %}</div></section>
+</div>
+<div class="g g2">
+  <section class="card"><h2>🏆 Top performers</h2>{% for s in top %}<a class="mini-row" href="/r/{{ rid }}/student/{{ s.roll }}"><span>#{{ s.rank }} · {{ s.name }}</span><b>{{ s.index }}</b></a>{% endfor %}</section>
+  <section class="card"><h2>🆘 Needs attention</h2>{% for s in needs %}<a class="mini-row" href="/r/{{ rid }}/student/{{ s.roll }}"><span>{{ s.name }} <small class="muted">· {{ s.category }}</small></span><b>{{ s.index if s.index is not none else '–' }}</b></a>{% else %}<p class="muted">Nobody flagged. 🎉</p>{% endfor %}</section>
+</div>
+{% if r.labels|length > 1 %}<section class="card g" style="display:block;margin-bottom:18px"><h2>Attendance by subject <small>limit {{ r.threshold|int }}%</small></h2>
+{% for label, v in sm.subject_avgs.items() %}<div class="bar-row"><span>{{ label }}</span><div class="bar"><i class="{{ 'low' if v < r.threshold else 'ok' }}" style="width: {{ v }}%"></i><u style="left: {{ r.threshold }}%"></u></div><b>{{ '%.0f'|format(v) }}%</b></div>{% endfor %}</section>{% endif %}
+<section class="card" id="students"><h2>Students <small>click a row for the individual report</small></h2>
+<div class="tools"><input id="q" type="text" placeholder="Search name or roll no…"><select id="rk"><option value="">All categories</option>{% for k in cc %}<option>{{ k }}</option>{% endfor %}</select>
+<form action="/r/{{ rid }}/find" method="get"><input name="roll" type="text" list="rolls" placeholder="Go to roll no…" required><datalist id="rolls">{% for s in r.students %}<option value="{{ s.roll }}">{{ s.name }}</option>{% endfor %}</datalist><button class="btn pri" type="submit">Open report</button></form></div>
+<div class="scroll"><table id="t"><thead><tr><th>Rank</th><th>Roll</th><th>Student</th><th>Index</th><th>Category</th><th>Attendance</th><th>Internal</th><th>Previous</th><th>Assignment</th></tr></thead><tbody>
+{% for s in ranked %}<tr data-cat="{{ s.category }}" data-href="/r/{{ rid }}/student/{{ s.roll }}" style="cursor:pointer"><td>{{ s.rank or '–' }}</td><td>{{ s.roll }}</td>
+<td><div class="who"><span class="av">{{ s.name.split()[:2] | map('first') | join }}</span>{{ s.name }}</div></td>
+<td><span class="pill">{{ s.index if s.index is not none else '–' }}</span></td><td><span class="badge c-{{ s.category|lower|replace(' ','-') }}">{{ s.category }}</span></td>
+<td>{% if s.attendance is not none %}<span class="badge {{ s.risk|lower|replace(' ','-') }}">{{ s.attendance|round|int }}%</span>{% else %}–{% endif %}</td>
+<td>{{ s.internal_pct|round|int if s.internal_pct is not none else '–' }}</td><td>{{ s.previous|round|int if s.previous is not none else '–' }}</td><td>{{ s.assignment|round|int if s.assignment is not none else '–' }}</td></tr>{% endfor %}</tbody></table></div></section>
+<script>
+const q=document.getElementById('q'),rk=document.getElementById('rk'),rows=[...document.querySelectorAll('#t tbody tr')];
+function f(){const t=q.value.toLowerCase(),k=rk.value;rows.forEach(r=>r.hidden=!((!k||r.dataset.cat===k)&&r.textContent.toLowerCase().includes(t)))}
+q.oninput=rk.onchange=f;rows.forEach(r=>r.onclick=()=>location.href=r.dataset.href);
+</script>
+{% endblock %}

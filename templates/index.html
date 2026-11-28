@@ -1,0 +1,46 @@
+s{% extends "base.html" %}
+{% set active = 'upload' %}
+{% block crumb %}Workspace{% endblock %}
+{% block heading %}New analysis{% endblock %}
+{% block actions %}<a class="btn" href="/template.xlsx"><svg class="ic"><use href="#i-down"/></svg>Download Excel template</a>{% endblock %}
+{% block body %}
+{% if error %}<div class="alert" role="alert"><b>Couldn't analyse that file.</b> {{ error }}</div>{% endif %}
+<div class="hero-grid">
+  <section class="hero">
+    <span class="eyebrow">🎓 Machine-learning student analytics</span>
+    <h2>Predict student success.<br><span>Act before it's too late.</span></h2>
+    <p>Upload one Excel sheet. PREDIQ analyses every student, predicts a performance category, flags who needs support and writes a personal study plan for each.</p>
+    <div class="feat"><div><b>Predict</b>Random Forest category + confidence</div><div><b>Support</b>Early flags for at-risk students</div><div><b>Report</b>Individual &amp; class PDF / Excel</div></div>
+    <svg class="illus" viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="bb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#22d3ee" stop-opacity=".18"/><stop offset="1" stop-color="#22d3ee" stop-opacity=".85"/></linearGradient></defs>
+      <g fill="url(#bb)"><rect x="14" y="132" width="34" height="58" rx="7"/><rect x="60" y="108" width="34" height="82" rx="7"/><rect x="106" y="118" width="34" height="72" rx="7"/><rect x="152" y="84" width="34" height="106" rx="7"/><rect x="198" y="58" width="34" height="132" rx="7"/><rect x="244" y="34" width="34" height="156" rx="7"/></g>
+      <path d="M31 120 L77 94 L123 104 L169 70 L215 46 L261 20" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#fbbf24"><circle cx="31" cy="120" r="5"/><circle cx="77" cy="94" r="5"/><circle cx="123" cy="104" r="5"/><circle cx="169" cy="70" r="5"/><circle cx="215" cy="46" r="5"/><circle cx="261" cy="20" r="7"/></g>
+      <path d="M296 40 L312 48 L296 56 L280 48Z" fill="#fff" opacity=".9"/></svg>
+  </section>
+  <form class="card" id="f" action="/analyze" method="post" enctype="multipart/form-data">
+    <h2>Upload student data</h2>
+    <label class="drop" id="drop"><input type="file" id="file" name="sheet" accept=".xlsx,.xlsm" required>
+      <div class="big"><svg class="ic"><use href="#i-upload"/></svg></div><strong id="fn">Drag &amp; drop your Excel file</strong><span id="hint">or click to browse · .xlsx up to 4 MB</span></label>
+    <div class="row"><label>Internal marks out of<input type="number" name="internal_max" value="40" min="1" step="1"></label>
+      <label>Minimum attendance %<input type="number" name="threshold" value="75" min="1" max="100" step="1"></label></div>
+    <details class="more"><summary>College register layout with lecture counts?</summary><label>Lectures held <small>(only if cells hold counts, not %)</small><input type="number" name="held" min="1" step="1" placeholder="e.g. 20"></label></details>
+    <button class="btn pri go" type="submit" id="go"><svg class="ic"><use href="#i-trend"/></svg>Analyse students</button>
+  </form>
+</div>
+<div class="g g21">
+  <section class="card"><h2>How it works</h2><div class="steps">
+    <div class="step"><i>1</i><div><b>Upload</b><span>Excel with attendance, internal, previous marks, assignments.</span></div></div>
+    <div class="step"><i>2</i><div><b>Analyse</b><span>ML predicts Excellent, Good, Average or Needs Support.</span></div></div>
+    <div class="step"><i>3</i><div><b>Act</b><span>Open any roll number for a plan, or export everything.</span></div></div></div></section>
+  <section class="card"><h2>Excel format</h2>
+    <table class="mini"><tr><th>Roll No</th><th>Name</th><th>Attendance %</th><th>Internal</th><th>Prev Sem</th><th>Assign %</th></tr><tr><td>101</td><td>Rahul</td><td>85</td><td>36</td><td>78</td><td>90</td></tr><tr><td>103</td><td>Amit</td><td>60</td><td>22</td><td>55</td><td>65</td></tr></table>
+    <span class="muted">Blank cells are fine. The college TH/PR register layout also works.</span></section>
+</div>
+<script>
+const file=document.getElementById('file'),drop=document.getElementById('drop');
+file.onchange=()=>{const f=file.files[0];if(f){document.getElementById('fn').textContent='✅ '+f.name;document.getElementById('hint').textContent=(f.size/1024).toFixed(0)+' KB ready to analyse'}};
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,()=>drop.classList.add('on')));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,()=>drop.classList.remove('on')));
+document.getElementById('f').onsubmit=()=>{const b=document.getElementById('go');b.disabled=true;b.lastChild.textContent='Analysing…'};
+</script>
+{% endblock %}
